@@ -35,11 +35,20 @@ return [
             'key' => env('REVERB_APP_KEY'),
             'secret' => env('REVERB_APP_SECRET'),
             'app_id' => env('REVERB_APP_ID'),
+            /*
+             * PHP publishes events via HTTP to Reverb (Pusher-compatible API). This must reach the
+             * Reverb process (e.g. 127.0.0.1:8080), not the public site — otherwise the request
+             * hits the web app and returns 404 HTML, causing BroadcastException.
+             *
+             * Use REVERB_BROADCAST_* when REVERB_HOST / REVERB_PORT / REVERB_SCHEME are set for
+             * browsers (or Reverb hostname) while the server should connect locally.
+             */
             'options' => [
-                'host' => env('REVERB_HOST'),
-                'port' => env('REVERB_PORT', 443),
-                'scheme' => env('REVERB_SCHEME', 'https'),
-                'useTLS' => env('REVERB_SCHEME', 'https') === 'https',
+                'host' => env('REVERB_BROADCAST_HOST', env('REVERB_HOST')),
+                'port' => env('REVERB_BROADCAST_PORT', env('REVERB_PORT', 443)),
+                'scheme' => env('REVERB_BROADCAST_SCHEME', env('REVERB_SCHEME', 'https')),
+                'useTLS' => env('REVERB_BROADCAST_SCHEME', env('REVERB_SCHEME', 'https')) === 'https',
+                'path' => env('REVERB_SERVER_PATH', ''),
             ],
             'client_options' => [
                 // Guzzle client options: https://docs.guzzlephp.org/en/stable/request-options.html

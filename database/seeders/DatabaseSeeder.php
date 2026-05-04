@@ -18,6 +18,7 @@ class DatabaseSeeder extends Seeder
         // Seed Admin User
         $this->call([
             AdminSeeder::class,
+            RestaurantBranchDeliverySeeder::class,
         ]);
 
         // User::factory(10)->create();
