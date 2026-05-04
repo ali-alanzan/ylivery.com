@@ -1,0 +1,503 @@
+{
+  "info": {
+    "name": "Ylivery — Full mobile API (customer + driver)",
+    "description": "## Who uses which URL?\n\n- **`/api/auth/*`** — **Shared** login (Sanctum `data.token`). Works for **customer**, **delivery**, **restaurant_manager**, **branch_employee**.\n- **`POST /api/auth/register`** — **Customer app only** (creates `role: customer`).\n- **`/api/delivery/*`** — **Driver app** (`role: delivery`).\n- **`/api/restaurant/*`** — **Restaurant staff** (`restaurant_manager` or `branch_employee`): order chat.\n- **`/api/customer/*`** — **Customer app**.\n- **`/api/notifications/*`** — Any authenticated user.\n\n## Order chat (WebSocket + REST)\n\n- **REST:** `GET/POST /api/delivery/orders/{id}/chat/messages` (assigned driver) and `GET/POST /api/restaurant/orders/{id}/chat/messages` (staff for that restaurant/branch).\n- **Realtime:** Private channel `order-chat.{orderId}` (Pusher/Reverb name: `private-order-chat.{orderId}`). Event: `order.chat.message`.\n- **Subscribe:** App uses Laravel Echo + `POST /broadcasting/auth` (see folder **5 — Order chat**). Postman can test REST + broadcasting auth only; use the mobile/web client to see live messages.\n- **`.env`:** `BROADCAST_CONNECTION=reverb` and run `php artisan reverb:start` (plus `php artisan serve` if needed).\n\n## Driver & restaurant accounts\n\nDrivers: **Admin → Deliveries**. Restaurant users: dashboard (no public API register). Use **Login** with their phone/password; test script saves `driver_token` or `restaurant_token` by role.\n\n## Variables\n\n- `base_url` — e.g. `http://localhost:8000`\n- `customer_token` / `driver_token` / `restaurant_token` — set by Login test script when role matches.\n- `token` — last login token.\n- `order_id` — order to test (driver must be **assigned** on that order to use driver chat).\n- `socket_id` — dummy id for `/broadcasting/auth` (e.g. `123.456`).\n\n## Response shape\n\n```json\n{ \"status\": true, \"message\": \"...\", \"data\": {} }\n```\n\n## Main API routes (see collection folders)\n\nAuth, customer, delivery (incl. order chat paths), restaurant (order chat), notifications, broadcasting auth.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "base_url", "value": "http://localhost:8000" },
+    { "key": "token", "value": "" },
+    { "key": "customer_token", "value": "" },
+    { "key": "driver_token", "value": "" },
+    { "key": "restaurant_token", "value": "" },
+    { "key": "order_id", "value": "1" },
+    { "key": "notification_id", "value": "" },
+    { "key": "socket_id", "value": "123.456" }
+  ],
+  "item": [
+    {
+      "name": "1 — Shared auth (customer + driver)",
+      "description": "Same endpoints for both apps. **Register** is customer-only. Drivers use **Login** with credentials from admin.",
+      "item": [
+        {
+          "name": "Register (customer only)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "try {",
+                  "  var j = pm.response.json();",
+                  "  if (j.data && j.data.token) {",
+                  "    pm.collectionVariables.set('customer_token', j.data.token);",
+                  "    pm.collectionVariables.set('token', j.data.token);",
+                  "  }",
+                  "} catch (e) {}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Customer Name\",\n  \"phone\": \"0512345678\",\n  \"email\": \"customer@example.com\",\n  \"password\": \"password123\",\n  \"password_confirmation\": \"password123\"\n}"
+            },
+            "url": "{{base_url}}/api/auth/register",
+            "description": "Creates `role: customer`. Saves `data.token` to `customer_token` + `token` on success."
+          },
+          "response": []
+        },
+        {
+          "name": "Verify phone (OTP)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "try {",
+                  "  var j = pm.response.json();",
+                  "  if (j.data && j.data.token) {",
+                  "    pm.collectionVariables.set('customer_token', j.data.token);",
+                  "    pm.collectionVariables.set('token', j.data.token);",
+                  "  }",
+                  "} catch (e) {}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"phone\": \"0512345678\",\n  \"code\": \"123456\"\n}"
+            },
+            "url": "{{base_url}}/api/auth/verify-phone"
+          },
+          "response": []
+        },
+        {
+          "name": "Login (use for customer OR driver)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "try {",
+                  "  var j = pm.response.json();",
+                  "  if (j.data && j.data.token && j.data.user) {",
+                  "    pm.collectionVariables.set('token', j.data.token);",
+                  "    var role = j.data.user.role;",
+                  "    if (role === 'delivery') { pm.collectionVariables.set('driver_token', j.data.token); }",
+                  "    if (role === 'customer') { pm.collectionVariables.set('customer_token', j.data.token); }",
+                  "    if (role === 'restaurant_manager' || role === 'branch_employee') { pm.collectionVariables.set('restaurant_token', j.data.token); }",
+                  "  }",
+                  "} catch (e) {}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"phone\": \"0512345678\",\n  \"password\": \"your-password\"\n}"
+            },
+            "url": "{{base_url}}/api/auth/login",
+            "description": "**Same URL for customer and driver.** Check `data.user.role`. Test script stores token in `driver_token` or `customer_token` based on role."
+          },
+          "response": []
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": "{{base_url}}/api/auth/logout"
+          },
+          "response": []
+        },
+        {
+          "name": "Refresh token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "try {",
+                  "  var j = pm.response.json();",
+                  "  if (j.data && j.data.token) { pm.collectionVariables.set('token', j.data.token); }",
+                  "} catch (e) {}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": "{{base_url}}/api/auth/refresh"
+          },
+          "response": []
+        },
+        {
+          "name": "Profile GET",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": "{{base_url}}/api/auth/profile"
+          },
+          "response": []
+        },
+        {
+          "name": "Profile PUT",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Updated Name\",\n  \"email\": \"new@example.com\",\n  \"phone\": \"0512345678\"\n}"
+            },
+            "url": "{{base_url}}/api/auth/profile"
+          },
+          "response": []
+        },
+        {
+          "name": "Change password",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"current_password\": \"old\",\n  \"password\": \"newpassword123\",\n  \"password_confirmation\": \"newpassword123\"\n}"
+            },
+            "url": "{{base_url}}/api/auth/change-password"
+          },
+          "response": []
+        },
+        {
+          "name": "Delete account",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": "{{base_url}}/api/auth/delete-account"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "2 — Customer app lifecycle",
+      "description": "Use **Bearer {{customer_token}}** (run Register or Login as customer first).",
+      "item": [
+        {
+          "name": "List orders",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{customer_token}}" }
+            ],
+            "url": "{{base_url}}/api/customer/orders?status=pending"
+          },
+          "response": []
+        },
+        {
+          "name": "Create order",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{customer_token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"restaurant_id\": 1,\n  \"restaurant_branch_id\": 1,\n  \"client_name\": \"Recipient\",\n  \"order_amount\": 120.5,\n  \"payment_type\": \"cash\"\n}"
+            },
+            "url": "{{base_url}}/api/customer/orders"
+          },
+          "response": []
+        },
+        {
+          "name": "Show order",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{customer_token}}" }
+            ],
+            "url": "{{base_url}}/api/customer/orders/{{order_id}}"
+          },
+          "response": []
+        },
+        {
+          "name": "Cancel order",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{customer_token}}" }
+            ],
+            "url": "{{base_url}}/api/customer/orders/{{order_id}}/cancel"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "3 — Driver app lifecycle",
+      "description": "Account created in **Admin → Deliveries**. Use **Login** with that phone/password, then **Bearer {{driver_token}}** (or run Login — token auto-saves by role).",
+      "item": [
+        {
+          "name": "Me (driver + vehicle + wallet)",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{driver_token}}" }
+            ],
+            "url": "{{base_url}}/api/delivery/me"
+          },
+          "response": []
+        },
+        {
+          "name": "Availability / online status",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{driver_token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"available\",\n  \"is_online\": true\n}"
+            },
+            "url": "{{base_url}}/api/delivery/status"
+          },
+          "response": []
+        },
+        {
+          "name": "Send GPS location",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{driver_token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"latitude\": 24.7136,\n  \"longitude\": 46.6753\n}"
+            },
+            "url": "{{base_url}}/api/delivery/location"
+          },
+          "response": []
+        },
+        {
+          "name": "List assigned orders",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{driver_token}}" }
+            ],
+            "url": "{{base_url}}/api/delivery/orders?status=accepted"
+          },
+          "response": []
+        },
+        {
+          "name": "Show assigned order",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{driver_token}}" }
+            ],
+            "url": "{{base_url}}/api/delivery/orders/{{order_id}}"
+          },
+          "response": []
+        },
+        {
+          "name": "Update order status (accept / reject / deliver)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{driver_token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"accepted\"\n}"
+            },
+            "url": "{{base_url}}/api/delivery/orders/{{order_id}}/status"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "4 — Notifications (both apps)",
+      "description": "Database notifications. Use **customer_token** or **driver_token** depending on which app you test.",
+      "item": [
+        {
+          "name": "List notifications",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": "{{base_url}}/api/notifications?per_page=20"
+          },
+          "response": []
+        },
+        {
+          "name": "Mark all read",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": "{{base_url}}/api/notifications/read-all"
+          },
+          "response": []
+        },
+        {
+          "name": "Mark one read",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": "{{base_url}}/api/notifications/{{notification_id}}/read"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "5 — Order chat (driver ↔ restaurant)",
+      "description": "**Prerequisites:**\n1. Set `order_id` to a real order.\n2. **Restaurant:** login as `restaurant_manager` or `branch_employee` → saves `restaurant_token`.\n3. **Driver:** order must have `delivery_id` set to that driver (assign in admin or accept order in app). Login as driver → `driver_token`.\n4. For `/broadcasting/auth`, channel name must be **`private-order-chat.{orderId}`** (full Pusher channel name).\n\n**404** means: wrong order, wrong restaurant/branch, or driver not assigned.",
+      "item": [
+        {
+          "name": "Driver — GET chat messages",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{driver_token}}" }
+            ],
+            "url": "{{base_url}}/api/delivery/orders/{{order_id}}/chat/messages?per_page=50",
+            "description": "Returns `data.channel` (e.g. `order-chat.5`) and paginated `data.messages`. Driver only if assigned to this order."
+          },
+          "response": []
+        },
+        {
+          "name": "Driver — POST chat message",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{driver_token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"body\": \"On my way — ETA 10 min\"\n}"
+            },
+            "url": "{{base_url}}/api/delivery/orders/{{order_id}}/chat/messages",
+            "description": "201 Created. Broadcasts `order.chat.message` on private channel for this order."
+          },
+          "response": []
+        },
+        {
+          "name": "Restaurant — GET chat messages",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{restaurant_token}}" }
+            ],
+            "url": "{{base_url}}/api/restaurant/orders/{{order_id}}/chat/messages",
+            "description": "Manager: any order for their `restaurant_id`. Branch employee: only orders for their `restaurant_branch_id`."
+          },
+          "response": []
+        },
+        {
+          "name": "Restaurant — POST chat message",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{restaurant_token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"body\": \"Order is ready for pickup\"\n}"
+            },
+            "url": "{{base_url}}/api/restaurant/orders/{{order_id}}/chat/messages"
+          },
+          "response": []
+        },
+        {
+          "name": "Broadcasting — POST authorize channel (Echo / Reverb)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{driver_token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"socket_id\": \"{{socket_id}}\",\n  \"channel_name\": \"private-order-chat.{{order_id}}\"\n}"
+            },
+            "url": "{{base_url}}/broadcasting/auth",
+            "description": "Same as Laravel Echo before subscribing. Use **driver_token** or **restaurant_token** depending who subscribes. Success: JSON with `auth` signature. **401** if token wrong; **403** if not allowed on this order."
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}
