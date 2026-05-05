@@ -3,7 +3,7 @@
     <div class="sidebar-header">
         <div class="logo-wrapper">
             <div class="logo d-flex justify-content-center align-items-center">
-                <img src="{{ asset('dashboard/images/logo.png') }}" alt="{{ config('app.name') }}" class="logo-img" width="80" height="80">
+                <img src="{{ asset('dashboard/images/icon.png') }}" alt="{{ config('app.name') }}" class="logo-img" width="80" height="80">
             </div>
             <button class="sidebar-collapse-btn" id="sidebarCollapseBtn" title="Collapse Sidebar">
                 <i class="bi bi-chevron-left"></i>
