@@ -183,16 +183,19 @@ class SupportTicketController extends Controller
         $connection = (string) config('broadcasting.default');
         /** @var array<string, mixed> $settings */
         $settings = config("broadcasting.connections.{$connection}", []);
-
+        /** @var array<string, mixed> $client */
+        $client = is_array($settings['client'] ?? null) ? $settings['client'] : [];
         /** @var array<string, mixed> $options */
         $options = is_array($settings['options'] ?? null) ? $settings['options'] : [];
 
         return [
             'driver' => $connection,
             'key' => $settings['key'] ?? null,
-            'ws_host' => $options['host'] ?? null,
-            'ws_port' => isset($options['port']) ? (int) $options['port'] : null,
-            'ws_scheme' => $options['scheme'] ?? 'https',
+            'ws_host' => $client['host'] ?? ($options['host'] ?? null),
+            'ws_port' => isset($client['port'])
+                ? (int) $client['port']
+                : (isset($options['port']) ? (int) $options['port'] : null),
+            'ws_scheme' => $client['scheme'] ?? ($options['scheme'] ?? 'https'),
             'auth_url' => url('/broadcasting/auth'),
         ];
     }

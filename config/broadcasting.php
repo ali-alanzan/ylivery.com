@@ -50,6 +50,14 @@ return [
                 'useTLS' => env('REVERB_BROADCAST_SCHEME', env('REVERB_SCHEME', 'https')) === 'https',
                 'path' => env('REVERB_SERVER_PATH', ''),
             ],
+            /*
+             * Public WebSocket settings exposed to browser/mobile clients.
+             */
+            'client' => [
+                'host' => env('REVERB_HOST'),
+                'port' => env('REVERB_PORT', 443),
+                'scheme' => env('REVERB_SCHEME', 'https'),
+            ],
             'client_options' => [
                 // Guzzle client options: https://docs.guzzlephp.org/en/stable/request-options.html
             ],
