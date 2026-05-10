@@ -416,6 +416,7 @@ class OrderController extends Controller
      */
     public function branchStore(StoreRequest $request)
     {
+        exit;
         $user = auth()->user();
         $branchId = $user->restaurant_branch_id;
 

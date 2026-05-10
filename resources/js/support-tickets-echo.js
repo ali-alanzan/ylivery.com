@@ -16,10 +16,13 @@ const list = document.getElementById('support-ticket-messages');
 
 if (root && list) {
     const ticketId = root.dataset.ticketId;
-    const key = root.dataset.broadcastKey || import.meta.env.VITE_REVERB_APP_KEY;
-    const wsHost = root.dataset.wsHost || import.meta.env.VITE_REVERB_HOST;
-    const wsPort = Number(root.dataset.wsPort || import.meta.env.VITE_REVERB_PORT || 80);
-    const wsScheme = root.dataset.wsScheme || import.meta.env.VITE_REVERB_SCHEME || 'https';
+    const rt = typeof window !== 'undefined' && window.__reverbClient ? window.__reverbClient : null;
+    const wsScheme =
+        root.dataset.wsScheme || (typeof rt?.scheme === 'string' ? rt.scheme : null) || import.meta.env.VITE_REVERB_SCHEME || 'https';
+    const portFallback = wsScheme === 'https' ? 443 : 80;
+    const key = root.dataset.broadcastKey || rt?.key || import.meta.env.VITE_REVERB_APP_KEY;
+    const wsHost = root.dataset.wsHost || rt?.wsHost || import.meta.env.VITE_REVERB_HOST;
+    const wsPort = Number(root.dataset.wsPort || rt?.wsPort || import.meta.env.VITE_REVERB_PORT || portFallback);
 
     const echo = new Echo({
         broadcaster: 'reverb',

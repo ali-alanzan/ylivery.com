@@ -1,6 +1,6 @@
 {
-  "_echo-CuXxTLVr.js": {
-    "file": "assets/echo-CuXxTLVr.js",
+  "_echo-DDYRNyTS.js": {
+    "file": "assets/echo-DDYRNyTS.js",
     "name": "echo",
     "imports": [
       "_pusher-BsG-gUUI.js"
@@ -24,28 +24,28 @@
     ]
   },
   "resources/js/app.js": {
-    "file": "assets/app-_HxStmFF.js",
+    "file": "assets/app-Dk0_gePt.js",
     "name": "app",
     "src": "resources/js/app.js",
     "isEntry": true,
     "imports": [
       "_index-Dnk_-Q5K.js",
-      "_echo-CuXxTLVr.js",
+      "_echo-DDYRNyTS.js",
       "_pusher-BsG-gUUI.js"
     ]
   },
   "resources/js/dashboard-notifications.js": {
-    "file": "assets/dashboard-notifications-BqBErbX8.js",
+    "file": "assets/dashboard-notifications-CpvQpEpk.js",
     "name": "dashboard-notifications",
     "src": "resources/js/dashboard-notifications.js",
     "isEntry": true,
     "imports": [
-      "_echo-CuXxTLVr.js",
+      "_echo-DDYRNyTS.js",
       "_pusher-BsG-gUUI.js"
     ]
   },
   "resources/js/support-tickets-echo.js": {
-    "file": "assets/support-tickets-echo-BOLf7uTL.js",
+    "file": "assets/support-tickets-echo-Bj8xflx0.js",
     "name": "support-tickets-echo",
     "src": "resources/js/support-tickets-echo.js",
     "isEntry": true,

@@ -37,17 +37,19 @@ return [
             'app_id' => env('REVERB_APP_ID'),
             /*
              * PHP publishes events via HTTP to Reverb (Pusher-compatible API). This must reach the
-             * Reverb process (e.g. 127.0.0.1:8080), not the public site — otherwise the request
-             * hits the web app and returns 404 HTML, causing BroadcastException.
+             * Reverb process (e.g. 127.0.0.1 and the TCP port Reverb listens on — REVERB_SERVER_PORT
+             * or your chosen port). If this falls back to the public REVERB_HOST while that hostname
+             * serves Laravel/nginx, broadcasts hit the wrong process and Reverb responds with errors
+             * such as “No matching application for ID [...]”.
              *
-             * Use REVERB_BROADCAST_* when REVERB_HOST / REVERB_PORT / REVERB_SCHEME are set for
-             * browsers (or Reverb hostname) while the server should connect locally.
+             * Browsers/mobile use `client.*` below (REVERB_HOST / REVERB_PORT / REVERB_SCHEME). Keep
+             * REVERB_BROADCAST_* pointed at localhost (or Docker service name) for server publishes.
              */
             'options' => [
-                'host' => env('REVERB_BROADCAST_HOST', env('REVERB_HOST')),
-                'port' => env('REVERB_BROADCAST_PORT', env('REVERB_PORT', 443)),
-                'scheme' => env('REVERB_BROADCAST_SCHEME', env('REVERB_SCHEME', 'https')),
-                'useTLS' => env('REVERB_BROADCAST_SCHEME', env('REVERB_SCHEME', 'https')) === 'https',
+                'host' => env('REVERB_BROADCAST_HOST', '127.0.0.1'),
+                'port' => (int) env('REVERB_BROADCAST_PORT', env('REVERB_SERVER_PORT', env('REVERB_PORT', 8080))),
+                'scheme' => env('REVERB_BROADCAST_SCHEME', 'http'),
+                'useTLS' => env('REVERB_BROADCAST_SCHEME', 'http') === 'https',
                 'path' => env('REVERB_SERVER_PATH', ''),
             ],
             /*
