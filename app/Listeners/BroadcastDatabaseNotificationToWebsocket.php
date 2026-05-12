@@ -4,9 +4,8 @@ namespace App\Listeners;
 
 use App\Events\SystemNotificationPushed;
 use App\Models\User;
-use Illuminate\Broadcasting\BroadcastException;
+use App\Support\SafeBroadcast;
 use Illuminate\Notifications\Events\NotificationSent;
-use Illuminate\Support\Facades\Log;
 
 class BroadcastDatabaseNotificationToWebsocket
 {
@@ -22,13 +21,6 @@ class BroadcastDatabaseNotificationToWebsocket
 
         $payload = $event->notification->toArray($event->notifiable);
 
-        try {
-            SystemNotificationPushed::dispatch($event->notifiable->id, $payload);
-        } catch (BroadcastException $e) {
-            Log::warning('Websocket broadcast for database notification failed.', [
-                'user_id' => $event->notifiable->id,
-                'message' => $e->getMessage(),
-            ]);
-        }
+        SafeBroadcast::safeDispatch(new SystemNotificationPushed($event->notifiable->id, $payload));
     }
 }

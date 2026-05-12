@@ -7,6 +7,7 @@ use App\Models\Delivery;
 use App\Models\Order;
 use App\Models\OrderChatMessage;
 use App\Models\User;
+use App\Support\SafeBroadcast;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 
 class OrderChatService
@@ -75,7 +76,7 @@ class OrderChatService
 
         $message->load(['user:id,name,role']);
 
-        OrderChatMessageSent::dispatch($message);
+        SafeBroadcast::safeDispatch(new OrderChatMessageSent($message));
 
         return $message;
     }

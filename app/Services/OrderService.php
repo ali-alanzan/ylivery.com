@@ -8,6 +8,7 @@ use App\Models\Order;
 use App\Models\OrderProblemReport;
 use App\Models\User;
 use App\Repositories\OrderRepository;
+use App\Support\SafeBroadcast;
 use Illuminate\Support\Facades\DB;
 
 class OrderService
@@ -194,7 +195,7 @@ class OrderService
         // Notify relevant users about the new order
         $freshOrder = $this->orderRepository->findById($order->id) ?? $order;
         $this->notificationService->notifyNewOrder($freshOrder);
-        DeliveryOrderCreated::dispatch($freshOrder);
+        SafeBroadcast::safeDispatch(new DeliveryOrderCreated($freshOrder));
 
         return $freshOrder;
     }
@@ -317,7 +318,7 @@ class OrderService
 
     private function broadcastOrderLeftDeliveryPool(Order $order, string $reason): void
     {
-        DeliveryOrderLeftPool::dispatch($order, $reason);
+        SafeBroadcast::safeDispatch(new DeliveryOrderLeftPool($order, $reason));
     }
 
     private function inferDeliveryPoolRemovalReason(Order $order): string

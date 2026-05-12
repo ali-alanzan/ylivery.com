@@ -8,6 +8,7 @@ use App\Models\Order;
 use App\Models\SupportTicket;
 use App\Models\SupportTicketMessage;
 use App\Models\User;
+use App\Support\SafeBroadcast;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
@@ -114,7 +115,7 @@ class SupportTicketService
 
             $message->load(['user:id,name,role']);
 
-            SupportTicketMessageSent::dispatch($message);
+            SafeBroadcast::safeDispatch(new SupportTicketMessageSent($message));
 
             $ticket->load(['user:id,name,role', 'order:id,order_serial_number']);
 
@@ -134,7 +135,7 @@ class SupportTicketService
 
         $message->load(['user:id,name,role']);
 
-        SupportTicketMessageSent::dispatch($message);
+        SafeBroadcast::safeDispatch(new SupportTicketMessageSent($message));
 
         return $message;
     }

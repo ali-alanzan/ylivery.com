@@ -8,6 +8,7 @@ use App\Models\Restaurant;
 use App\Models\RestaurantBranch;
 use App\Models\User;
 use App\Notifications\NewOrderNotification;
+use App\Services\OrderService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Event;
 use Tests\TestCase;
@@ -130,6 +131,53 @@ class SystemNotificationWebSocketTest extends TestCase
         $this->assertDatabaseHas('notifications', [
             'notifiable_id' => $manager->id,
             'notifiable_type' => User::class,
+        ]);
+    }
+
+    public function test_order_service_create_order_when_reverb_publish_unreachable(): void
+    {
+        config([
+            'broadcasting.default' => 'reverb',
+            'broadcasting.connections.reverb.key' => 'test-key',
+            'broadcasting.connections.reverb.secret' => 'test-secret',
+            'broadcasting.connections.reverb.app_id' => 'test-id',
+            'broadcasting.connections.reverb.options.host' => '127.0.0.1',
+            'broadcasting.connections.reverb.options.port' => 1,
+            'broadcasting.connections.reverb.options.scheme' => 'http',
+            'broadcasting.connections.reverb.options.useTLS' => false,
+        ]);
+
+        [$restaurant, $branch] = $this->seedRestaurant();
+
+        User::query()->create([
+            'name' => 'Manager',
+            'email' => 'mgr-create-order@test.local',
+            'phone' => '05000009203',
+            'password' => bcrypt('password'),
+            'role' => 'restaurant_manager',
+            'restaurant_id' => $restaurant->id,
+            'is_active' => true,
+            'is_verified' => true,
+        ]);
+
+        $orderService = app(OrderService::class);
+
+        $order = $orderService->createOrder([
+            'order_serial_number' => '999',
+            'client_phone' => '0511999999',
+            'client_name' => 'Pool Client',
+            'restaurant_id' => $restaurant->id,
+            'restaurant_branch_id' => $branch->id,
+            'delivery_id' => null,
+            'status' => 'pending',
+            'payment_type' => 'cash',
+            'order_amount' => 5,
+        ]);
+
+        $this->assertDatabaseHas('orders', [
+            'id' => $order->id,
+            'status' => 'pending',
+            'delivery_id' => null,
         ]);
     }
 }
