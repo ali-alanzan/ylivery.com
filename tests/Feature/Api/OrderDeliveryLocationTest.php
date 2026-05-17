@@ -128,4 +128,41 @@ class OrderDeliveryLocationTest extends TestCase
         $this->assertSame('24.8000', $data['delivery_latitude']);
         $this->assertSame('46.7000', $data['delivery_longitude']);
     }
+
+    public function test_customer_can_create_order_without_coordinates(): void
+    {
+        [$restaurant, $branch] = $this->seedRestaurant();
+
+        $customer = User::query()->create([
+            'name' => 'Customer',
+            'email' => 'customer-no-coords@test.local',
+            'phone' => '0500009999',
+            'password' => bcrypt('password'),
+            'role' => 'customer',
+            'is_active' => true,
+            'is_verified' => true,
+        ]);
+
+        $login = $this->postJson('/api/auth/login', [
+            'phone' => $customer->phone,
+            'password' => 'password',
+        ]);
+
+        $login->assertOk();
+        $token = (string) $login->json('data.token');
+
+        $response = $this->withToken($token)
+            ->postJson('/api/customer/orders', [
+                'restaurant_id' => $restaurant->id,
+                'restaurant_branch_id' => $branch->id,
+                'delivery_address' => 'Address only, no GPS',
+                'payment_type' => 'online',
+            ])
+            ->assertCreated();
+
+        $data = $response->json('data');
+        $this->assertSame('Address only, no GPS', $data['delivery_address']);
+        $this->assertNull($data['delivery_latitude']);
+        $this->assertNull($data['delivery_longitude']);
+    }
 }

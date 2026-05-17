@@ -26,8 +26,8 @@ class StoreOrderRequest extends FormRequest
             ],
             'client_name' => ['nullable', 'string', 'max:255'],
             'delivery_address' => ['required', 'string', 'max:500'],
-            'delivery_latitude' => ['required', 'string', 'max:50'],
-            'delivery_longitude' => ['required', 'string', 'max:50'],
+            'delivery_latitude' => ['nullable', 'string', 'max:50'],
+            'delivery_longitude' => ['nullable', 'string', 'max:50'],
             'order_amount' => ['nullable', 'numeric', 'min:0'],
             'payment_type' => ['nullable', 'string', 'in:cash,online'],
         ];
