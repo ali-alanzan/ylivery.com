@@ -9,6 +9,7 @@ use App\Models\OrderProblemReport;
 use App\Models\User;
 use App\Repositories\OrderRepository;
 use App\Support\SafeBroadcast;
+use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 
 class OrderService
@@ -341,6 +342,44 @@ class OrderService
         }
 
         return $order->status;
+    }
+
+    /**
+     * @return array{orders_today_count: int, active_orders_count: int}
+     */
+    public function getOrderStatisticsForCustomer(int $userId): array
+    {
+        $today = Carbon::today();
+
+        $baseQuery = Order::query()->where('user_id', $userId);
+
+        return [
+            'orders_today_count' => (clone $baseQuery)
+                ->whereDate('created_at', $today)
+                ->count(),
+            'active_orders_count' => (clone $baseQuery)
+                ->whereIn('status', ['pending', 'accepted'])
+                ->count(),
+        ];
+    }
+
+    /**
+     * @return array{orders_today_count: int, active_orders_count: int}
+     */
+    public function getOrderStatisticsForDelivery(int $deliveryId): array
+    {
+        $today = Carbon::today();
+
+        $baseQuery = Order::query()->where('delivery_id', $deliveryId);
+
+        return [
+            'orders_today_count' => (clone $baseQuery)
+                ->whereDate('created_at', $today)
+                ->count(),
+            'active_orders_count' => (clone $baseQuery)
+                ->whereIn('status', ['pending', 'accepted'])
+                ->count(),
+        ];
     }
 
     /**

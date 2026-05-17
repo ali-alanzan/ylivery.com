@@ -58,6 +58,7 @@ Route::prefix('delivery')
         Route::post('location', [DeliveryLocationController::class, 'update']);
 
         Route::get('orders', [DeliveryOrderController::class, 'index']);
+        Route::get('orders/statistics', [DeliveryOrderController::class, 'statistics']);
         Route::get('orders/{orderId}', [DeliveryOrderController::class, 'show']);
         Route::post('orders/{orderId}/status', [DeliveryOrderController::class, 'updateStatus']);
 

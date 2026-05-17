@@ -44,6 +44,23 @@ class OrderController extends Controller
     }
 
     /**
+     * Get daily order statistics for the delivery driver.
+     */
+    public function statistics(Request $request)
+    {
+        /** @var \App\Models\User $user */
+        $user = $request->user();
+
+        $delivery = $this->deliveryService->getDeliveryForUser($user->id);
+
+        abort_if(! $delivery, 404);
+
+        $stats = $this->orderService->getOrderStatisticsForDelivery($delivery->id);
+
+        return ApiResponse::success($stats, __('Statistics retrieved successfully.'));
+    }
+
+    /**
      * Show a single order assigned to the delivery driver.
      */
     public function show(Request $request, int $orderId)

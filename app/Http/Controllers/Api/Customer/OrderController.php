@@ -52,33 +52,16 @@ class OrderController extends Controller
     }
 
     /**
-     * Get daily statistics for the customer.
+     * Get daily order statistics for the customer.
      */
     public function statistics(Request $request)
     {
         /** @var \App\Models\User $user */
         $user = $request->user();
 
-        // This calls the method we just moved to the Service
-        $stats = $this->getDailyCustomerStats($user->id);
+        $stats = $this->orderService->getOrderStatisticsForCustomer($user->id);
 
         return ApiResponse::success($stats, __('Statistics retrieved successfully.'));
-    }
-
-    public function getDailyCustomerStats(int $userId)
-    {
-        $today = \Carbon\Carbon::today();
-
-        return [
-            'today_earnings' => \App\Models\Order::where('user_id', $userId)
-                ->whereDate('created_at', $today)
-                ->where('status', 'completed')
-                ->sum('order_amount'),
-            'completed_orders_count' => \App\Models\Order::where('user_id', $userId)
-                ->whereDate('created_at', $today)
-                ->where('status', 'completed')
-                ->count(),
-        ];
     }
 
     /**
