@@ -33,6 +33,8 @@ Route::middleware(['auth:sanctum', 'role:customer'])->prefix('customer')->group(
     Route::post('orders/{orderId}/cancel', [CustomerOrderController::class, 'cancel']);
     Route::post('orders/{orderId}/report-problem', [CustomerOrderController::class, 'reportProblem']);
 
+    Route::get('orders/{orderId}/support/tickets', [SupportTicketController::class, 'forOrder']);
+
     Route::get('support/tickets', [SupportTicketController::class, 'index']);
     Route::post('support/tickets', [SupportTicketController::class, 'store']);
     Route::get('support/tickets/{ticketId}', [SupportTicketController::class, 'show']);
@@ -61,6 +63,8 @@ Route::prefix('delivery')
 
         Route::get('orders/{orderId}/chat/messages', [OrderChatController::class, 'index']);
         Route::post('orders/{orderId}/chat/messages', [OrderChatController::class, 'store']);
+
+        Route::get('orders/{orderId}/support/tickets', [SupportTicketController::class, 'forOrder']);
 
         Route::get('support/tickets', [SupportTicketController::class, 'index']);
         Route::post('support/tickets', [SupportTicketController::class, 'store']);

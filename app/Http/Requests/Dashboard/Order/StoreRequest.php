@@ -18,6 +18,9 @@ class StoreRequest extends FormRequest
             // Core order data
             'client_phone' => ['required', 'string', 'max:20'],
             'client_name' => ['nullable', 'string', 'max:255'],
+            'delivery_address' => ['nullable', 'string', 'max:500'],
+            'delivery_latitude' => ['nullable', 'string', 'max:50'],
+            'delivery_longitude' => ['nullable', 'string', 'max:50'],
             'order_serial_number' => ['nullable', 'string', 'max:255'],
             'restaurant_id' => ['required', 'exists:restaurants,id'],
             'restaurant_branch_id' => ['required', 'exists:restaurant_branches,id'],

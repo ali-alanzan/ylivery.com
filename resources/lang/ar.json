@@ -136,6 +136,12 @@
     "Admin": "مدير",
     "Restaurant Manager": "مدير مطعم",
     "Branch Employee": "موظف فرع",
-    "Delivery Driver": "مندوب توصيل"
+    "Delivery Driver": "مندوب توصيل",
+
+    "Delivery Location": "موقع التوصيل",
+    "Delivery Address": "عنوان التوصيل",
+    "Street, building, area": "الشارع، المبنى، المنطقة",
+    "Latitude": "خط العرض",
+    "Longitude": "خط الطول"
 }
 

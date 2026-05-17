@@ -301,6 +301,155 @@ class SupportTicketTest extends TestCase
         ])->assertForbidden();
     }
 
+    public function test_customer_can_list_support_tickets_and_messages_for_order(): void
+    {
+        [$restaurant, $branch] = $this->seedRestaurant();
+
+        $customer = User::query()->create([
+            'name' => 'Customer',
+            'email' => 'cust7@test.local',
+            'phone' => '05000009210',
+            'password' => bcrypt('password'),
+            'role' => 'customer',
+            'is_active' => true,
+            'is_verified' => true,
+        ]);
+
+        $order = Order::query()->create([
+            'user_id' => $customer->id,
+            'order_serial_number' => 'ORD-00009210',
+            'payment_type' => 'cash',
+            'order_amount' => 10,
+            'client_phone' => '0511111121',
+            'client_name' => 'C',
+            'restaurant_id' => $restaurant->id,
+            'restaurant_branch_id' => $branch->id,
+            'delivery_id' => null,
+            'status' => 'pending',
+        ]);
+
+        $ticket = SupportTicket::query()->create([
+            'user_id' => $customer->id,
+            'order_id' => $order->id,
+            'subject' => 'Late delivery',
+            'status' => 'open',
+            'last_message_at' => now(),
+        ]);
+
+        SupportTicketMessage::query()->create([
+            'support_ticket_id' => $ticket->id,
+            'user_id' => $customer->id,
+            'body' => 'Where is my order?',
+        ]);
+
+        SupportTicketMessage::query()->create([
+            'support_ticket_id' => $ticket->id,
+            'user_id' => $customer->id,
+            'body' => 'Still waiting',
+        ]);
+
+        $response = $this->getJson('/api/customer/orders/'.$order->id.'/support/tickets', [
+            'Authorization' => 'Bearer '.$this->bearerToken($customer),
+        ]);
+
+        $response->assertOk();
+        $response->assertJsonPath('data.order_id', $order->id);
+        $response->assertJsonPath('data.tickets.0.id', $ticket->id);
+        $response->assertJsonCount(2, 'data.tickets.0.messages');
+        $response->assertJsonPath('data.tickets.0.messages.0.body', 'Where is my order?');
+        $response->assertJsonPath('data.tickets.0.messages.1.body', 'Still waiting');
+    }
+
+    public function test_delivery_driver_can_list_support_tickets_for_assigned_order(): void
+    {
+        [$restaurant, $branch] = $this->seedRestaurant();
+        [$driver, $delivery] = $this->createDriver(9210);
+
+        $order = Order::query()->create([
+            'user_id' => User::query()->create([
+                'name' => 'Other',
+                'email' => 'other9210@test.local',
+                'phone' => '05000019210',
+                'password' => bcrypt('password'),
+                'role' => 'customer',
+                'is_active' => true,
+                'is_verified' => true,
+            ])->id,
+            'order_serial_number' => 'ORD-00019210',
+            'payment_type' => 'cash',
+            'order_amount' => 15,
+            'client_phone' => '0511111921',
+            'client_name' => 'C',
+            'restaurant_id' => $restaurant->id,
+            'restaurant_branch_id' => $branch->id,
+            'delivery_id' => $delivery->id,
+            'status' => 'accepted',
+        ]);
+
+        $ticket = SupportTicket::query()->create([
+            'user_id' => $driver->id,
+            'order_id' => $order->id,
+            'subject' => 'Customer unreachable',
+            'status' => 'open',
+            'last_message_at' => now(),
+        ]);
+
+        SupportTicketMessage::query()->create([
+            'support_ticket_id' => $ticket->id,
+            'user_id' => $driver->id,
+            'body' => 'No answer at door',
+        ]);
+
+        $this->getJson('/api/delivery/orders/'.$order->id.'/support/tickets', [
+            'Authorization' => 'Bearer '.$this->bearerToken($driver),
+        ])
+            ->assertOk()
+            ->assertJsonPath('data.tickets.0.id', $ticket->id)
+            ->assertJsonPath('data.tickets.0.messages.0.body', 'No answer at door');
+    }
+
+    public function test_customer_cannot_list_support_tickets_for_another_customers_order(): void
+    {
+        [$restaurant, $branch] = $this->seedRestaurant();
+
+        $owner = User::query()->create([
+            'name' => 'Owner',
+            'email' => 'owner@test.local',
+            'phone' => '05000009211',
+            'password' => bcrypt('password'),
+            'role' => 'customer',
+            'is_active' => true,
+            'is_verified' => true,
+        ]);
+
+        $stranger = User::query()->create([
+            'name' => 'Stranger',
+            'email' => 'stranger9211@test.local',
+            'phone' => '05000019211',
+            'password' => bcrypt('password'),
+            'role' => 'customer',
+            'is_active' => true,
+            'is_verified' => true,
+        ]);
+
+        $order = Order::query()->create([
+            'user_id' => $owner->id,
+            'order_serial_number' => 'ORD-00009211',
+            'payment_type' => 'cash',
+            'order_amount' => 10,
+            'client_phone' => '0511111122',
+            'client_name' => 'C',
+            'restaurant_id' => $restaurant->id,
+            'restaurant_branch_id' => $branch->id,
+            'delivery_id' => null,
+            'status' => 'pending',
+        ]);
+
+        $this->getJson('/api/customer/orders/'.$order->id.'/support/tickets', [
+            'Authorization' => 'Bearer '.$this->bearerToken($stranger),
+        ])->assertStatus(422);
+    }
+
     public function test_customer_can_link_owned_order_when_creating_ticket(): void
     {
         Event::fake([SupportTicketMessageSent::class]);

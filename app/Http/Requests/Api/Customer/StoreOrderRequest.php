@@ -25,6 +25,9 @@ class StoreOrderRequest extends FormRequest
                 Rule::exists('restaurant_branches', 'id')->where('restaurant_id', $this->integer('restaurant_id')),
             ],
             'client_name' => ['nullable', 'string', 'max:255'],
+            'delivery_address' => ['required', 'string', 'max:500'],
+            'delivery_latitude' => ['required', 'string', 'max:50'],
+            'delivery_longitude' => ['required', 'string', 'max:50'],
             'order_amount' => ['nullable', 'numeric', 'min:0'],
             'payment_type' => ['nullable', 'string', 'in:cash,online'],
         ];

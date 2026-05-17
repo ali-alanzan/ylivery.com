@@ -11,6 +11,7 @@ use App\Models\User;
 use App\Support\SafeBroadcast;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 
 class SupportTicketService
@@ -145,6 +146,23 @@ class SupportTicketService
         $ticket->forceFill(['status' => $status])->save();
 
         return $ticket;
+    }
+
+    /**
+     * Support tickets opened by the requester for a specific order, with messages eager-loaded.
+     *
+     * @return Collection<int, SupportTicket>
+     */
+    public function getTicketsWithMessagesForOrder(User $user, int $orderId): Collection
+    {
+        $this->assertOrderLinkedToRequester($user, $orderId);
+
+        return SupportTicket::query()
+            ->where('order_id', $orderId)
+            ->where('user_id', $user->id)
+            ->with(['messages.user:id,name,role'])
+            ->orderBy('id')
+            ->get();
     }
 
     public function assertOrderLinkedToRequester(User $user, ?int $orderId): void

@@ -42,6 +42,28 @@
                         </div>
                     </div>
 
+                    @if ($order->delivery_address || ($order->delivery_latitude && $order->delivery_longitude))
+                        <hr class="my-3">
+
+                        <div class="mb-3">
+                            <div class="small text-muted text-uppercase mb-1">{{ __('Delivery Location') }}</div>
+                            @if ($order->delivery_address)
+                                <div class="fw-semibold">{{ $order->delivery_address }}</div>
+                            @endif
+                            @if ($order->delivery_latitude && $order->delivery_longitude)
+                                <div class="text-muted small d-flex align-items-center gap-1 mt-1">
+                                    <i class="bi bi-geo-alt"></i>
+                                    <a href="https://www.google.com/maps/search/?api=1&query={{ $order->delivery_latitude }},{{ $order->delivery_longitude }}"
+                                       target="_blank"
+                                       rel="noopener noreferrer"
+                                       class="text-decoration-none">
+                                        {{ $order->delivery_latitude }}, {{ $order->delivery_longitude }}
+                                    </a>
+                                </div>
+                            @endif
+                        </div>
+                    @endif
+
                     <hr class="my-3">
 
                     <div class="mb-3">
@@ -161,4 +183,3 @@
         </div>
     @endif
 @endsection
-

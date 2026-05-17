@@ -119,7 +119,7 @@ class RestaurantController extends Controller
      */
     public function update(UpdateRequest $request, Restaurant $restaurant)
     {
-        $restaurant = $this->restaurantService->updateRestaurant($restaurant, $request->all());
+        $restaurant = $this->restaurantService->updateRestaurant($restaurant, $request->validated());
 
         return redirect()->route('admin.restaurants.index')->with('success', 'Restaurant updated successfully');
     }

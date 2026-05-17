@@ -28,6 +28,9 @@ class Order extends Model
         'order_amount',
         'client_phone',
         'client_name',
+        'delivery_address',
+        'delivery_latitude',
+        'delivery_longitude',
         'restaurant_id',
         'restaurant_branch_id',
         'delivery_id',
@@ -76,6 +79,16 @@ class Order extends Model
     public function chatMessages(): HasMany
     {
         return $this->hasMany(OrderChatMessage::class)->orderBy('id');
+    }
+
+    /**
+     * Support tickets linked to this order (newest first).
+     *
+     * @return HasMany<SupportTicket, $this>
+     */
+    public function supportTickets(): HasMany
+    {
+        return $this->hasMany(SupportTicket::class)->latest('id');
     }
 
     protected function casts(): array

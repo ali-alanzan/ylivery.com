@@ -115,17 +115,29 @@
                             </p>
                         </div>
                         <div class="card-body">
-                            <div class="image-upload-card" id="image-picker-trigger">
-                                <div class="image-upload-placeholder {{ $restaurant->image ? 'd-none' : '' }}">
-                                    <i class="bi bi-camera image-upload-icon"></i>
-                                    <div class="image-upload-title">{{ __('Add Image') }}</div>
-                                    <div class="image-upload-subtitle">png, jpeg, jpg</div>
+                            <div class="d-flex flex-column align-items-center gap-3">
+                                <div class="image-upload-preview-wrap rounded-3 overflow-hidden bg-light border"
+                                    style="width: 100%; max-width: 280px; aspect-ratio: 560/609;">
+                                    <img id="image-preview"
+                                        src="{{ $restaurant->image }}"
+                                        alt="{{ __('Preview') }}"
+                                        class="w-100 h-100 object-fit-cover">
                                 </div>
-                                <img id="image-preview"
-                                    src="{{ $restaurant->image }}"
-                                    alt="{{ __('Preview') }}" class="image-upload-preview">
+                                <div class="text-center w-100">
+                                    <button type="button" class="btn btn-outline-primary btn-sm"
+                                        id="image-picker-trigger">
+                                        <i class="bi bi-camera me-1"></i>{{ __('Change Image') }}
+                                    </button>
+                                    <p class="text-muted extra-small mb-0 mt-1">
+                                        {{ __('PNG, JPG, WEBP up to 2MB. Leave empty to keep current image.') }}
+                                    </p>
+                                    @error('image')
+                                        <div class="text-danger extra-small mt-1">{{ $message }}</div>
+                                    @enderror
+                                </div>
+                                <input type="file" name="image" id="image-input" class="d-none"
+                                    accept="image/jpeg,image/png,image/jpg,image/webp,image/gif">
                             </div>
-                            <input type="file" name="image" id="image-input" class="d-none" accept="image/*">
                         </div>
                     </div>
                 </div>
@@ -397,7 +409,6 @@
             const imageInput = document.getElementById('image-input');
             const imagePickerTrigger = document.getElementById('image-picker-trigger');
             const imagePreview = document.getElementById('image-preview');
-            const imagePlaceholder = document.querySelector('.image-upload-placeholder');
             const useLocationBtn = document.getElementById('use-location-btn');
             const mapModalEl = document.getElementById('branchLocationModal');
             const searchInput = document.getElementById('branch-location-search');
@@ -490,10 +501,6 @@
                         const reader = new FileReader();
                         reader.onload = function(event) {
                             imagePreview.src = event.target.result;
-                            imagePreview.classList.remove('d-none');
-                            if (imagePlaceholder) {
-                                imagePlaceholder.classList.add('d-none');
-                            }
                         };
                         reader.readAsDataURL(file);
                     }

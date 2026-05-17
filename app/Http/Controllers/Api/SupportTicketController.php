@@ -51,6 +51,30 @@ class SupportTicketController extends Controller
         ], __('Support ticket created successfully.'), Response::HTTP_CREATED);
     }
 
+    public function forOrder(Request $request, int $orderId)
+    {
+        /** @var \App\Models\User $user */
+        $user = $request->user();
+
+        $tickets = $this->supportTicketService->getTicketsWithMessagesForOrder($user, $orderId);
+
+        return ApiResponse::success([
+            'order_id' => $orderId,
+            'tickets' => $tickets->map(fn (SupportTicket $ticket): array => [
+                'id' => $ticket->id,
+                'subject' => $ticket->subject,
+                'status' => $ticket->status,
+                'last_message_at' => $ticket->last_message_at?->toIso8601String(),
+                'created_at' => $ticket->created_at?->toIso8601String(),
+                'messages' => $ticket->messages->map(
+                    fn (SupportTicketMessage $message): array => $this->messagePayload($message),
+                )->values()->all(),
+                'channel' => 'support-ticket.'.$ticket->id,
+            ])->values()->all(),
+            'realtime' => $this->realtimeClientConfig(),
+        ], __('Support tickets for order retrieved successfully.'));
+    }
+
     public function show(Request $request, int $ticketId)
     {
         /** @var \App\Models\User $user */

@@ -144,6 +144,12 @@
     "Admin": "Admin",
     "Restaurant Manager": "Restaurant Manager",
     "Branch Employee": "Branch Employee",
-    "Delivery Driver": "Delivery Driver"
+    "Delivery Driver": "Delivery Driver",
+
+    "Delivery Location": "Delivery Location",
+    "Delivery Address": "Delivery Address",
+    "Street, building, area": "Street, building, area",
+    "Latitude": "Latitude",
+    "Longitude": "Longitude"
 }
 

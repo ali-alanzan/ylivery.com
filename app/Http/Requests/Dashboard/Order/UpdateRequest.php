@@ -17,6 +17,9 @@ class UpdateRequest extends FormRequest
         return [
             'client_phone' => ['required', 'string', 'max:20'],
             'client_name' => ['nullable', 'string', 'max:255'],
+            'delivery_address' => ['nullable', 'string', 'max:500'],
+            'delivery_latitude' => ['nullable', 'string', 'max:50'],
+            'delivery_longitude' => ['nullable', 'string', 'max:50'],
             'restaurant_id' => ['required', 'exists:restaurants,id'],
             'restaurant_branch_id' => ['required', 'exists:restaurant_branches,id'],
             'delivery_id' => ['nullable', 'exists:deliveries,id'],

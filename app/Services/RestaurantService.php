@@ -6,6 +6,7 @@ use App\Models\Restaurant;
 use App\Models\User;
 use App\Repositories\RestaurantBranchRepository;
 use App\Repositories\RestaurantRepository;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 
 class RestaurantService
@@ -38,7 +39,7 @@ class RestaurantService
 
     public function createRestaurant(array $data)
     {
-        if (isset($data['image'])) {
+        if (isset($data['image']) && $data['image'] instanceof UploadedFile) {
             $data['image'] = $data['image']->store('uploads/restaurants', 'public');
         }
 
@@ -65,9 +66,10 @@ class RestaurantService
 
     public function updateRestaurant(Restaurant $restaurant, array $data)
     {
-        if (isset($data['image'])) {
-            if ($restaurant->image) {
-                Storage::disk('public')->delete($restaurant->image);
+        if (isset($data['image']) && $data['image'] instanceof UploadedFile) {
+            $existingImage = $restaurant->getRawOriginal('image');
+            if ($existingImage) {
+                Storage::disk('public')->delete($existingImage);
             }
             $data['image'] = $data['image']->store('uploads/restaurants', 'public');
         }
@@ -144,8 +146,9 @@ class RestaurantService
 
     public function deleteRestaurant(Restaurant $restaurant)
     {
-        if ($restaurant->image) {
-            Storage::disk('public')->delete($restaurant->image);
+        $existingImage = $restaurant->getRawOriginal('image');
+        if ($existingImage) {
+            Storage::disk('public')->delete($existingImage);
         }
 
         return $this->restaurantRepository->delete($restaurant);

@@ -24,7 +24,7 @@ class CreateRequest extends FormRequest
         return [
             'name.ar' => 'required|string|max:255',
             'name.en' => 'required|string|max:255',
-            'image' => 'required|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
+            'image' => ['required', 'image', 'mimes:jpeg,png,jpg,gif,svg,webp', 'max:2048'],
             'is_active' => 'boolean',
             'branches' => 'required|array|min:1',
             'branches.*.name' => 'required|array',

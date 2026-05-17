@@ -60,6 +60,30 @@
                                    value="{{ old('client_name') }}"
                                    placeholder="{{ __('e.g. Mohammed Ali') }}">
                         </div>
+                        <div class="mb-3">
+                            <label class="form-label">{{ __('Delivery Address') }}</label>
+                            <input type="text"
+                                   name="delivery_address"
+                                   class="form-control"
+                                   value="{{ old('delivery_address') }}"
+                                   placeholder="{{ __('Street, building, area') }}">
+                        </div>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label">{{ __('Latitude') }}</label>
+                                <input type="text"
+                                       name="delivery_latitude"
+                                       class="form-control"
+                                       value="{{ old('delivery_latitude') }}">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">{{ __('Longitude') }}</label>
+                                <input type="text"
+                                       name="delivery_longitude"
+                                       class="form-control"
+                                       value="{{ old('delivery_longitude') }}">
+                            </div>
+                        </div>
                     </div>
                 </div>
 
