@@ -55,7 +55,7 @@ class OrderController extends Controller
 
         abort_if(! $delivery, 404);
 
-        $stats = $this->orderService->getOrderStatisticsForDelivery($delivery->id);
+        $stats = $this->orderService->getOrderStatisticsForDelivery($delivery);
 
         return ApiResponse::success($stats, __('Statistics retrieved successfully.'));
     }

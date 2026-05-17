@@ -70,9 +70,10 @@ class OrderStatisticsTest extends TestCase
             'serial' => 9202,
             'vehicle_type' => 'bike',
             'vehicle_number' => 'V-9202',
+            'delivery_fee_per_order' => 15,
         ]);
 
-        Order::query()->create([
+        Order::query()->forceCreate([
             'order_serial_number' => 'ORD-D-1',
             'payment_type' => 'cash',
             'order_amount' => 50,
@@ -83,7 +84,23 @@ class OrderStatisticsTest extends TestCase
             'restaurant_branch_id' => $branch->id,
             'delivery_id' => $delivery->id,
             'status' => 'accepted',
-            'created_at' => now(),
+            'created_at' => Carbon::parse('2026-05-17 09:00:00'),
+            'updated_at' => Carbon::parse('2026-05-17 09:00:00'),
+        ]);
+
+        Order::query()->forceCreate([
+            'order_serial_number' => 'ORD-D-2',
+            'payment_type' => 'cash',
+            'order_amount' => 40,
+            'client_phone' => '0511111112',
+            'client_name' => 'Client',
+            'delivery_address' => 'Addr 2',
+            'restaurant_id' => $restaurant->id,
+            'restaurant_branch_id' => $branch->id,
+            'delivery_id' => $delivery->id,
+            'status' => 'delivered',
+            'created_at' => Carbon::parse('2026-05-17 10:00:00'),
+            'updated_at' => Carbon::parse('2026-05-17 11:00:00'),
         ]);
 
         $driverToken = $this->loginToken($driverUser);
@@ -92,11 +109,11 @@ class OrderStatisticsTest extends TestCase
             'Authorization' => 'Bearer '.$driverToken,
         ])->assertOk()->json('data');
 
-        $this->assertSame(['orders_today_count', 'active_orders_count'], array_keys($data));
-        $this->assertArrayNotHasKey('today_earnings', $data);
+        $this->assertSame(['orders_today_count', 'active_orders_count', 'today_earnings'], array_keys($data));
         $this->assertArrayNotHasKey('completed_orders_count', $data);
-        $this->assertSame(1, $data['orders_today_count']);
+        $this->assertSame(2, $data['orders_today_count']);
         $this->assertSame(1, $data['active_orders_count']);
+        $this->assertEqualsWithDelta(15.0, (float) $data['today_earnings'], 0.01);
 
         Carbon::setTestNow();
     }

@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Events\DeliveryOrderCreated;
 use App\Events\DeliveryOrderLeftPool;
+use App\Models\Delivery;
 use App\Models\Order;
 use App\Models\OrderProblemReport;
 use App\Models\User;
@@ -364,13 +365,19 @@ class OrderService
     }
 
     /**
-     * @return array{orders_today_count: int, active_orders_count: int}
+     * @return array{orders_today_count: int, active_orders_count: int, today_earnings: float}
      */
-    public function getOrderStatisticsForDelivery(int $deliveryId): array
+    public function getOrderStatisticsForDelivery(Delivery $delivery): array
     {
         $today = Carbon::today();
+        $feePerOrder = (float) ($delivery->delivery_fee_per_order ?? 0);
 
-        $baseQuery = Order::query()->where('delivery_id', $deliveryId);
+        $baseQuery = Order::query()->where('delivery_id', $delivery->id);
+
+        $deliveredTodayCount = (clone $baseQuery)
+            ->where('status', 'delivered')
+            ->whereDate('updated_at', $today)
+            ->count();
 
         return [
             'orders_today_count' => (clone $baseQuery)
@@ -379,6 +386,7 @@ class OrderService
             'active_orders_count' => (clone $baseQuery)
                 ->whereIn('status', ['pending', 'accepted'])
                 ->count(),
+            'today_earnings' => round($deliveredTodayCount * $feePerOrder, 2),
         ];
     }
 
