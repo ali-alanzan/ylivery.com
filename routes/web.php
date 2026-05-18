@@ -13,6 +13,7 @@ use App\Http\Controllers\Dashboard\OrderController;
 use App\Http\Controllers\Dashboard\ReportController;
 use App\Http\Controllers\Dashboard\RestaurantBranchController;
 use App\Http\Controllers\Dashboard\RestaurantController;
+use App\Http\Controllers\Dashboard\StaticPageController;
 use App\Http\Controllers\Dashboard\SupportTicketController;
 use Illuminate\Support\Facades\Route;
 
@@ -60,6 +61,10 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
         ->name('support-tickets.messages.store');
     Route::patch('support-tickets/{supportTicket}/status', [SupportTicketController::class, 'updateStatus'])
         ->name('support-tickets.status');
+
+    Route::get('static-pages', [StaticPageController::class, 'index'])->name('static-pages.index');
+    Route::get('static-pages/{staticPage}/edit', [StaticPageController::class, 'edit'])->name('static-pages.edit');
+    Route::put('static-pages/{staticPage}', [StaticPageController::class, 'update'])->name('static-pages.update');
 });
 
 // Restaurant Manager Routes

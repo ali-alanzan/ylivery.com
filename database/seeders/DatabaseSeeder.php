@@ -19,6 +19,7 @@ class DatabaseSeeder extends Seeder
         $this->call([
             AdminSeeder::class,
             RestaurantBranchDeliverySeeder::class,
+            StaticPageSeeder::class,
         ]);
 
         // User::factory(10)->create();

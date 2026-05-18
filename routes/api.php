@@ -7,8 +7,12 @@ use App\Http\Controllers\Api\Delivery\OrderController as DeliveryOrderController
 use App\Http\Controllers\Api\Delivery\StatusController as DeliveryStatusController;
 use App\Http\Controllers\Api\NotificationController;
 use App\Http\Controllers\Api\OrderChatController;
+use App\Http\Controllers\Api\StaticPageController;
 use App\Http\Controllers\Api\SupportTicketController;
 use Illuminate\Support\Facades\Route;
+
+Route::get('pages/{slug}', [StaticPageController::class, 'show'])
+    ->whereIn('slug', ['privacy-policy', 'about']);
 
 Route::prefix('auth')->group(function (): void {
     Route::post('register', [AuthController::class, 'register']);

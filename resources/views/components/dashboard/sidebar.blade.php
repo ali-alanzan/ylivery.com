@@ -76,6 +76,12 @@
                         <span class="nav-text">{{ __('Reports') }}</span>
                     </a>
                 </li>
+                <li class="nav-item">
+                    <a href="{{ route('admin.static-pages.index') }}" class="nav-link {{ request()->routeIs('admin.static-pages.*') ? 'active' : '' }}">
+                        <i class="bi bi-file-text nav-icon"></i>
+                        <span class="nav-text">{{ __('Static Pages') }}</span>
+                    </a>
+                </li>
             @endif
 
             {{-- Restaurant Manager Menu Items --}}
