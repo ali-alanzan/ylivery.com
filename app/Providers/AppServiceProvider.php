@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Listeners\BroadcastDatabaseNotificationToWebsocket;
+use App\Listeners\SendFcmOnDatabaseNotification;
 use Illuminate\Notifications\Events\NotificationSent;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
@@ -23,5 +24,6 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Event::listen(NotificationSent::class, BroadcastDatabaseNotificationToWebsocket::class);
+        Event::listen(NotificationSent::class, SendFcmOnDatabaseNotification::class);
     }
 }

@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Ylivery — Mobile Push Notifications Guide</title>
+    <style>
+        @page {
+            margin: 18mm 16mm 22mm 16mm;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+            font-size: 10.5pt;
+            line-height: 1.55;
+            color: #1e293b;
+            margin: 0;
+            padding: 0;
+            background: #fff;
+        }
+
+        .cover {
+            page-break-after: always;
+            min-height: 260mm;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 12mm 8mm;
+            background: linear-gradient(145deg, #0f172a 0%, #1e3a5f 55%, #0ea5e9 100%);
+            color: #fff;
+            border-radius: 4px;
+        }
+
+        .cover-badge {
+            display: inline-block;
+            background: rgba(255, 255, 255, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            padding: 6px 14px;
+            border-radius: 999px;
+            font-size: 9pt;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            margin-bottom: 24px;
+            width: fit-content;
+        }
+
+        .cover h1 {
+            font-size: 28pt;
+            font-weight: 700;
+            line-height: 1.2;
+            margin: 0 0 12px;
+            letter-spacing: -0.02em;
+        }
+
+        .cover p {
+            font-size: 12pt;
+            opacity: 0.92;
+            max-width: 420px;
+            margin: 0 0 40px;
+        }
+
+        .cover-meta {
+            margin-top: auto;
+            font-size: 9.5pt;
+            opacity: 0.85;
+            border-top: 1px solid rgba(255, 255, 255, 0.2);
+            padding-top: 16px;
+        }
+
+        .content {
+            padding: 0 4mm;
+        }
+
+        h2 {
+            font-size: 14pt;
+            color: #0f172a;
+            margin: 28px 0 10px;
+            padding-bottom: 6px;
+            border-bottom: 2px solid #0ea5e9;
+            page-break-after: avoid;
+        }
+
+        h3 {
+            font-size: 11pt;
+            color: #334155;
+            margin: 18px 0 8px;
+            page-break-after: avoid;
+        }
+
+        p {
+            margin: 0 0 10px;
+        }
+
+        ul, ol {
+            margin: 0 0 12px;
+            padding-left: 22px;
+        }
+
+        li {
+            margin-bottom: 5px;
+        }
+
+        .roles {
+            display: table;
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 10px 0;
+            margin: 12px 0 20px;
+        }
+
+        .role-card {
+            display: table-cell;
+            width: 50%;
+            vertical-align: top;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 12px 14px;
+        }
+
+        .role-card strong {
+            display: block;
+            color: #0ea5e9;
+            font-size: 9pt;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            margin-bottom: 6px;
+        }
+
+        .note {
+            background: #eff6ff;
+            border-left: 4px solid #0ea5e9;
+            padding: 10px 14px;
+            margin: 14px 0;
+            border-radius: 0 6px 6px 0;
+            font-size: 10pt;
+        }
+
+        .warn {
+            background: #fffbeb;
+            border-left: 4px solid #f59e0b;
+            padding: 10px 14px;
+            margin: 14px 0;
+            border-radius: 0 6px 6px 0;
+            font-size: 10pt;
+        }
+
+        pre, code {
+            font-family: "Consolas", "Monaco", "Courier New", monospace;
+            font-size: 9pt;
+        }
+
+        pre {
+            background: #0f172a;
+            color: #e2e8f0;
+            padding: 14px 16px;
+            border-radius: 8px;
+            overflow-x: auto;
+            margin: 10px 0 16px;
+            line-height: 1.45;
+            page-break-inside: avoid;
+        }
+
+        code.inline {
+            background: #f1f5f9;
+            color: #0f172a;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 9pt;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 12px 0 18px;
+            font-size: 10pt;
+            page-break-inside: avoid;
+        }
+
+        th, td {
+            border: 1px solid #e2e8f0;
+            padding: 8px 12px;
+            text-align: left;
+        }
+
+        th {
+            background: #f1f5f9;
+            color: #0f172a;
+            font-weight: 600;
+        }
+
+        .checklist {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .checklist li {
+            padding: 6px 0 6px 28px;
+            position: relative;
+            border-bottom: 1px dashed #e2e8f0;
+        }
+
+        .checklist li::before {
+            content: "☐";
+            position: absolute;
+            left: 0;
+            color: #0ea5e9;
+            font-size: 12pt;
+        }
+
+        .footer {
+            margin-top: 32px;
+            padding-top: 12px;
+            border-top: 1px solid #e2e8f0;
+            font-size: 8.5pt;
+            color: #64748b;
+            text-align: center;
+        }
+
+        .step-num {
+            display: inline-block;
+            background: #0ea5e9;
+            color: #fff;
+            width: 22px;
+            height: 22px;
+            line-height: 22px;
+            text-align: center;
+            border-radius: 50%;
+            font-size: 9pt;
+            font-weight: 700;
+            margin-right: 6px;
+        }
+    </style>
+</head>
+<body>
+
+<section class="cover">
+    <span class="cover-badge">Mobile Developer Guide</span>
+    <h1>Push Notifications<br>with Sound</h1>
+    <p>Firebase Cloud Messaging (FCM) integration for the Ylivery mobile app — setup, API, and testing.</p>
+    <div class="cover-meta">
+        <strong>Document:</strong> FCM Sound Notifications &nbsp;|&nbsp;
+        <strong>Backend API:</strong> Laravel &nbsp;|&nbsp;
+        <strong>Version:</strong> May 2026
+    </div>
+</section>
+
+<div class="content">
+
+    <h2>Who Does What?</h2>
+    <div class="roles">
+        <div class="role-card">
+            <strong>Backend / Server team</strong>
+            Firebase project, service account JSON on server, <code class="inline">.env</code> config, database migration.
+        </div>
+        <div class="role-card">
+            <strong>Mobile developer (you)</strong>
+            Firebase in the app, send FCM token to API, Android channel + sound, foreground local notifications.
+        </div>
+    </div>
+    <div class="note">
+        <strong>No Laravel dashboard work</strong> is required for mobile. The admin dashboard uses web notifications only.
+    </div>
+
+    <h2>1. Firebase Console</h2>
+    <p>Use the <strong>same Firebase project</strong> as the backend team.</p>
+    <ol>
+        <li>Go to <strong>console.firebase.google.com</strong> → create or open the project.</li>
+        <li>Add <strong>Android app</strong> (package name = your app).</li>
+        <li>Add <strong>iOS app</strong> (bundle ID = your app).</li>
+        <li>Download <code class="inline">google-services.json</code> (Android) and <code class="inline">GoogleService-Info.plist</code> (iOS).</li>
+        <li>Add files to your project (Flutter / React Native as usual).</li>
+        <li>Enable <strong>Cloud Messaging (FCM)</strong>.</li>
+        <li>Share <strong>Project ID</strong> with backend if they don’t have it.</li>
+    </ol>
+
+    <h3>iOS extra step</h3>
+    <p>Upload your <strong>APNs key</strong> in Firebase → Project Settings → Cloud Messaging.</p>
+
+    <h2>2. Mobile Packages</h2>
+    <table>
+        <tr>
+            <th>Platform</th>
+            <th>Packages</th>
+        </tr>
+        <tr>
+            <td>Flutter</td>
+            <td><code class="inline">firebase_core</code>, <code class="inline">firebase_messaging</code>, <code class="inline">flutter_local_notifications</code> (for foreground)</td>
+        </tr>
+        <tr>
+            <td>React Native</td>
+            <td><code class="inline">@react-native-firebase/app</code>, <code class="inline">@react-native-firebase/messaging</code></td>
+        </tr>
+    </table>
+    <p>Request notification permission on first launch (required on Android 13+ and iOS).</p>
+
+    <h2>3. Send FCM Token to Backend</h2>
+    <p>Call this <strong>every time the app opens</strong> and after login. Call again when FCM token refreshes.</p>
+
+    <pre>POST {BASE_URL}/api/device/fcm-token
+Authorization: Bearer {login_token}
+Content-Type: application/json
+
+{
+  "fcm_token": "your-device-fcm-token",
+  "platform": "android",
+  "device_id": "optional-stable-device-id"
+}</pre>
+
+    <p>Use <code class="inline">"platform": "ios"</code> for iPhone.</p>
+
+    <h3>On logout (optional)</h3>
+    <pre>DELETE {BASE_URL}/api/device/fcm-token
+Authorization: Bearer {login_token}
+
+{ "fcm_token": "your-device-fcm-token" }</pre>
+
+    <h2>4. Android — Sound (Required)</h2>
+    <p>Create a notification channel <strong>once</strong> when the app starts:</p>
+    <table>
+        <tr>
+            <th>Setting</th>
+            <th>Value</th>
+        </tr>
+        <tr>
+            <td>Channel ID</td>
+            <td><code class="inline">high_importance</code> (must match backend)</td>
+        </tr>
+        <tr>
+            <td>Importance</td>
+            <td>HIGH</td>
+        </tr>
+        <tr>
+            <td>Sound</td>
+            <td><code class="inline">default</code> or custom file in <code class="inline">res/raw/</code></td>
+        </tr>
+    </table>
+    <div class="warn">
+        Without this channel, notifications may appear <strong>without sound</strong> on Android 8 and above.
+    </div>
+
+    <h2>5. iOS — Sound</h2>
+    <ul>
+        <li>Enable <strong>Push Notifications</strong> capability in Xcode.</li>
+        <li>Default sound: <code class="inline">default</code>.</li>
+        <li>Custom sound: add <code class="inline">.caf</code> or <code class="inline">.wav</code> to the app bundle; tell backend the file name.</li>
+    </ul>
+
+    <h2>6. App States — What Happens</h2>
+    <table>
+        <tr>
+            <th>App state</th>
+            <th>What you do</th>
+        </tr>
+        <tr>
+            <td>Closed / background</td>
+            <td>System shows notification + sound automatically. Handle tap → open screen from <code class="inline">data</code>.</td>
+        </tr>
+        <tr>
+            <td>Open (foreground)</td>
+            <td>Show a <strong>local notification with sound</strong> using <code class="inline">flutter_local_notifications</code> (or equivalent). FCM alone often won’t show a banner while the app is open.</td>
+        </tr>
+    </table>
+
+    <h2>7. Notification Data Payload</h2>
+    <p>Backend sends <code class="inline">data</code> fields (all strings). Use them for navigation:</p>
+    <ul>
+        <li><code class="inline">type</code> — e.g. <code class="inline">new_order</code>, <code class="inline">order_status_updated</code></li>
+        <li><code class="inline">order_id</code></li>
+        <li><code class="inline">message</code></li>
+        <li>Other order details as needed</li>
+    </ul>
+
+    <h2>8. Testing Checklist</h2>
+    <ul class="checklist">
+        <li>Login → POST <code class="inline">/api/device/fcm-token</code> → response 200 OK</li>
+        <li>Close app completely → trigger notification from backend → hear sound + see notification</li>
+        <li>Open app (foreground) → trigger notification → local notification + sound</li>
+        <li>Tap notification → correct screen opens (order details, etc.)</li>
+    </ul>
+
+    <h2>9. Tell Backend If You Change</h2>
+    <ul>
+        <li>Android channel ID (if not <code class="inline">high_importance</code>)</li>
+        <li>Custom sound file name (if not <code class="inline">default</code>)</li>
+    </ul>
+    <p>They update server <code class="inline">.env</code>: <code class="inline">FIREBASE_ANDROID_CHANNEL_ID</code>, <code class="inline">FIREBASE_NOTIFICATION_SOUND</code>.</p>
+
+    <h2>10. Backend Setup (Reference — Not Mobile)</h2>
+    <ul>
+        <li>Firebase service account JSON on server</li>
+        <li><code class="inline">FIREBASE_CREDENTIALS</code> and <code class="inline">FIREBASE_PROJECT_ID</code> in <code class="inline">.env</code></li>
+        <li>Migration: <code class="inline">device_fcm_tokens</code> table</li>
+    </ul>
+    <p>You only need: <strong>API base URL</strong> + <strong>user login token</strong> for the FCM endpoint.</p>
+
+    <div class="footer">
+        Ylivery — Mobile FCM Sound Notifications Guide &nbsp;|&nbsp; For questions contact the backend team.
+    </div>
+</div>
+
+</body>
+</html>

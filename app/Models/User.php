@@ -106,6 +106,14 @@ class User extends Authenticatable
         return $this->hasMany(SupportTicket::class);
     }
 
+    /**
+     * FCM device tokens for push notifications (mobile apps).
+     */
+    public function fcmTokens()
+    {
+        return $this->hasMany(DeviceFcmToken::class);
+    }
+
     protected function image(): Attribute
     {
         return Attribute::make(

@@ -5,6 +5,7 @@ use App\Http\Controllers\Api\Customer\OrderController as CustomerOrderController
 use App\Http\Controllers\Api\Delivery\LocationController as DeliveryLocationController;
 use App\Http\Controllers\Api\Delivery\OrderController as DeliveryOrderController;
 use App\Http\Controllers\Api\Delivery\StatusController as DeliveryStatusController;
+use App\Http\Controllers\Api\FcmTokenController;
 use App\Http\Controllers\Api\NotificationController;
 use App\Http\Controllers\Api\OrderChatController;
 use App\Http\Controllers\Api\StaticPageController;
@@ -50,6 +51,11 @@ Route::middleware('auth:sanctum')->prefix('notifications')->group(function (): v
     Route::get('/', [NotificationController::class, 'index']);
     Route::post('read-all', [NotificationController::class, 'markAllRead']);
     Route::post('{id}/read', [NotificationController::class, 'markRead']);
+});
+
+Route::middleware('auth:sanctum')->prefix('device')->group(function (): void {
+    Route::post('fcm-token', [FcmTokenController::class, 'store']);
+    Route::delete('fcm-token', [FcmTokenController::class, 'destroy']);
 });
 
 Route::prefix('delivery')
