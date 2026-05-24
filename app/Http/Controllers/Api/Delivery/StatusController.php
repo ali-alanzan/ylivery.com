@@ -29,7 +29,7 @@ class StatusController extends Controller
         return ApiResponse::success([
             'user' => $user,
             'delivery' => $delivery,
-            'realtime' => $this->realtimeClientConfig(),
+            'realtime' => $this->realtimeClientConfig($user),
         ], __('Delivery profile retrieved successfully.'));
     }
 
@@ -90,7 +90,7 @@ class StatusController extends Controller
     /**
      * @return array<string, mixed>|null
      */
-    private function realtimeClientConfig(): ?array
+    private function realtimeClientConfig(\App\Models\User $user): ?array
     {
         if (config('broadcasting.default') === 'null') {
             return null;
@@ -113,6 +113,14 @@ class StatusController extends Controller
                 : (isset($options['port']) ? (int) $options['port'] : null),
             'ws_scheme' => $client['scheme'] ?? ($options['scheme'] ?? 'https'),
             'auth_url' => url('/broadcasting/auth'),
+            'channels' => [
+                'orders' => 'private-delivery.orders',
+                'user_orders' => 'private-delivery.user.'.$user->id,
+            ],
+            'events' => [
+                'order_created' => 'order.created',
+                'order_left_pool' => 'order.left_pool',
+            ],
         ];
     }
 }

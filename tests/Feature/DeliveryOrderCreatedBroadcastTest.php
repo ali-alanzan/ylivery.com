@@ -88,7 +88,7 @@ class DeliveryOrderCreatedBroadcastTest extends TestCase
         $this->assertContains('private-delivery.orders', $names);
     }
 
-    public function test_assigned_pending_order_targets_driver_private_channel_only(): void
+    public function test_assigned_pending_order_targets_orders_feed_and_driver_channel(): void
     {
         [$restaurant, $branch] = $this->seedRestaurant();
         [$driver, $delivery] = $this->createDriver(9202);
@@ -111,7 +111,11 @@ class DeliveryOrderCreatedBroadcastTest extends TestCase
         $this->assertTrue($event->broadcastWhen());
         $names = array_map(fn ($c) => $c->name, $event->broadcastOn());
         $this->assertContains('private-delivery.user.'.$driver->id, $names);
-        $this->assertNotContains('private-delivery.orders', $names);
+        $this->assertContains('private-delivery.orders', $names);
+
+        $payload = $event->broadcastWith();
+        $this->assertSame($driver->id, $payload['order']['assigned_to_user_id']);
+        $this->assertSame($delivery->id, $payload['order']['delivery_id']);
     }
 
     public function test_accepted_unassigned_order_is_not_broadcastable(): void

@@ -12,8 +12,9 @@ Broadcast::channel('App.Models.User.{id}', function ($user, $id) {
 });
 
 /**
- * Pool channel for delivery-driver mobile apps: new unassigned pending orders
- * and orders pre-assigned to this driver's delivery profile.
+ * Driver orders feed: pending pool orders (delivery_id null) and pending orders
+ * pre-assigned to a driver. Clients should show order.created when delivery_id is
+ * null or matches the logged-in driver's delivery profile; ignore others.
  */
 Broadcast::channel('delivery.orders', function (User $user): bool {
     return $user->role === 'delivery';

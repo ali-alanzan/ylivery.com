@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Events\DeliveryOrderCreated;
 use App\Events\DeliveryOrderLeftPool;
 use App\Models\Delivery;
 use App\Models\Order;
@@ -159,9 +160,9 @@ class DeliveryOrderLeftPoolBroadcastTest extends TestCase
         });
     }
 
-    public function test_updating_order_to_assign_driver_dispatches_left_pool(): void
+    public function test_updating_order_to_assign_driver_dispatches_left_pool_and_created(): void
     {
-        Event::fake([DeliveryOrderLeftPool::class]);
+        Event::fake([DeliveryOrderLeftPool::class, DeliveryOrderCreated::class]);
 
         [$restaurant, $branch] = $this->seedRestaurant();
         [, $delivery] = $this->createDriver(9304);
@@ -191,6 +192,14 @@ class DeliveryOrderLeftPoolBroadcastTest extends TestCase
 
         Event::assertDispatched(DeliveryOrderLeftPool::class, function (DeliveryOrderLeftPool $event) use ($order): bool {
             return $event->order->id === $order->id && $event->reason === 'assigned';
+        });
+
+        Event::assertDispatched(DeliveryOrderCreated::class, function (DeliveryOrderCreated $event) use ($order, $delivery): bool {
+            $names = array_map(fn ($c) => $c->name, $event->broadcastOn());
+
+            return $event->order->id === $order->id
+                && $event->order->delivery_id === $delivery->id
+                && in_array('private-delivery.orders', $names, true);
         });
     }
 

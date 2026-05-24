@@ -238,6 +238,10 @@ class OrderService
         if ($wasInPool && ! $updatedOrder->isInDeliveryPublicPool()) {
             $freshForBroadcast = $this->orderRepository->findById($updatedOrder->id) ?? $updatedOrder;
             $this->broadcastOrderLeftDeliveryPool($freshForBroadcast, $this->inferDeliveryPoolRemovalReason($freshForBroadcast));
+
+            if ($freshForBroadcast->status === 'pending' && $freshForBroadcast->delivery_id !== null) {
+                SafeBroadcast::safeDispatch(new DeliveryOrderCreated($freshForBroadcast));
+            }
         }
 
         return $updatedOrder;

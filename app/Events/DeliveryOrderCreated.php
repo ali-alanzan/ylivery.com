@@ -54,7 +54,7 @@ class DeliveryOrderCreated implements ShouldBroadcastNow
 
         $channels = [];
 
-        if ($this->order->status === 'pending' && $this->order->delivery_id === null) {
+        if ($this->isOnDeliveryOrdersFeed()) {
             $channels[] = new PrivateChannel('delivery.orders');
         }
 
@@ -63,6 +63,14 @@ class DeliveryOrderCreated implements ShouldBroadcastNow
         }
 
         return $channels;
+    }
+
+    /**
+     * Pending orders shown on the driver orders feed (pool + pre-assigned to a driver).
+     */
+    private function isOnDeliveryOrdersFeed(): bool
+    {
+        return $this->order->status === 'pending';
     }
 
     /**
@@ -86,6 +94,7 @@ class DeliveryOrderCreated implements ShouldBroadcastNow
             'restaurant_id' => $this->order->restaurant_id,
             'restaurant_branch_id' => $this->order->restaurant_branch_id,
             'delivery_id' => $this->order->delivery_id,
+            'assigned_to_user_id' => $this->order->delivery?->user_id,
             'needs_cash_deposit' => $this->order->needs_cash_deposit,
             'cash_deposit_amount' => $this->order->cash_deposit_amount,
             'created_at' => $this->order->created_at?->toIso8601String(),
